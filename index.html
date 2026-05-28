@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萌萌噠露營窩 monmon camping | 回歸本質，享受純粹野趣</title>
+    
+    <!-- 引入思源宋體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sand: #d9d2c5;
+            --army-green: #4a5d4e;
+            --dark-army: #354238;
+            --wood: #3d2b1f;
+            --light-sand: #f8f6f2;
+            --white: #ffffff;
+            --transition: all 0.4s ease;
+        }
+
+        /* 基礎設定 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Serif TC', serif;
+            background-color: var(--light-sand);
+            color: var(--wood);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* 導覽列 */
+        header {
+            background-color: rgba(61, 43, 31, 0.95);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-text {
+            color: var(--sand);
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        nav ul { display: flex; list-style: none; }
+        nav ul li { margin-left: 2.5rem; }
+        nav ul li a { color: var(--sand); text-decoration: none; font-weight: 500; transition: var(--transition); }
+        nav ul li a:hover { color: var(--white); }
+
+        .menu-toggle { display: none; color: var(--sand); font-size: 1.5rem; cursor: pointer; }
+
+        /* 首頁 Hero - logo.jpg 填滿 */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            background-image: url('logo.jpg');
+            background-size: cover; 
+            background-position: center center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-content {
+            background-color: rgba(255, 255, 255, 0.75);
+            padding: 30px 50px;
+            border-radius: 2px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .hero h1 { font-size: clamp(1.6rem, 5vw, 2.5rem); margin-bottom: 0.5rem; letter-spacing: 4px; color: var(--wood); }
+        .hero p { font-size: 1.1rem; color: var(--army-green); margin-bottom: 1.5rem; font-weight: 700; }
+        .hero-btn { background: var(--army-green); color: white; padding: 12px 40px; text-decoration: none; font-weight: 700; transition: var(--transition); display: inline-block; letter-spacing: 2px; }
+        .hero-btn:hover { background: var(--wood); transform: scale(1.05); }
+
+        /* 通用區塊 */
+        section { padding: 100px 10%; }
+        .section-title { text-align: center; margin-bottom: 60px; }
+        .section-title h2 { font-size: 2.4rem; position: relative; display: inline-block; letter-spacing: 2px; }
+        .section-title h2::after { content: ''; width: 100%; height: 8px; background: var(--sand); position: absolute; bottom: 5px; left: 0; z-index: -1; opacity: 0.6; }
+
+        /* 關於我們 */
+        .about-container { display: flex; align-items: center; gap: 60px; }
+        .about-text { flex: 1; }
+        .about-img { flex: 1; }
+        .about-img img { width: 100%; border-radius: 2px; box-shadow: 20px 20px 0 var(--army-green); }
+
+        /* 區域介紹 Grid */
+        .area-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .area-card { 
+            background: var(--white); 
+            border-bottom: 4px solid var(--army-green); 
+            overflow: hidden; 
+            transition: var(--transition); 
+            cursor: pointer;
+            position: relative;
+        }
+
+        .area-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .area-card img { width: 100%; height: 250px; object-fit: cover; background: #eee; }
+        
+        .area-card::after {
+            content: '點擊查看詳情';
+            position: absolute;
+            bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(74, 93, 78, 0.9);
+            color: white;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .area-card:hover::after { opacity: 1; }
+
+        .area-info { padding: 25px; text-align: center; }
+        .area-info h3 { font-size: 1.4rem; margin-bottom: 8px; color: var(--wood); }
+        .area-tag { background: var(--sand); color: var(--wood); padding: 3px 15px; font-size: 0.85rem; font-weight: 700; border-radius: 20px; }
+
+        /* 彈出視窗 Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-container {
+            background: var(--light-sand);
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border-radius: 4px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: modalFade 0.4s ease;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 2rem;
+            color: var(--wood);
+            cursor: pointer;
+            z-index: 2100;
+        }
+
+        .modal-header img { width: 100%; height: 300px; object-fit: cover; }
+        .modal-body { padding: 40px; }
+        .modal-body h2 { font-size: 2rem; color: var(--army-green); margin-bottom: 10px; }
+        .modal-body .slogan { font-size: 1.2rem; font-weight: 700; color: var(--wood); margin-bottom: 20px; border-left: 4px solid var(--sand); padding-left: 15px; }
+        .modal-body .content { margin-bottom: 30px; white-space: pre-line; }
+        .modal-body .features { background: white; padding: 25px; border-radius: 2px; list-style: none; }
+        .modal-body .features li { margin-bottom: 10px; position: relative; padding-left: 10px; border-bottom: 1px solid #f0f0f0; padding-bottom: 8px; }
+
+        /* 預訂區 */
+        .booking-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            background: var(--white);
+            padding: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+        }
+        .booking-info, .booking-form { flex: 1; min-width: 300px; }
+        .calendar-box { background: var(--light-sand); border: 2px dashed var(--sand); height: 350px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.95rem; }
+        .form-group input, .form-group select { width: 100%; padding: 14px; border: 1px solid #ddd; font-family: inherit; font-size: 1rem; outline-color: var(--army-green); }
+        .btn-submit { width: 100%; background: var(--army-green); color: white; padding: 18px; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: var(--transition); letter-spacing: 2px; }
+        .btn-submit:hover { background: var(--wood); }
+
+        footer { background: var(--wood); color: var(--sand); text-align: center; padding: 70px 10%; }
+        .footer-logo { font-size: 1.8rem; font-weight: 900; margin-bottom: 15px; letter-spacing: 3px; }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            nav { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: var(--wood); padding: 20px 0; }
+            nav.active { display: block; }
+            nav ul { flex-direction: column; align-items: center; }
+            nav ul li { margin: 15px 0; margin-left: 0; }
+            .about-container { flex-direction: column; }
+            section { padding: 70px 5%; }
+            .hero-content { padding: 20px; width: 90%; }
+            .modal-body { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="areaModal">
+        <div class="modal-container">
+            <span class="modal-close" id="closeModal">&times;</span>
+            <div class="modal-header" id="modalImgBox"></div>
+            <div class="modal-body">
+                <h2 id="modalTitle"></h2>
+                <div class="slogan" id="modalSlogan"></div>
+                <div class="content" id="modalContent"></div>
+                <ul class="features" id="modalFeatures"></ul>
+                <div style="margin-top:30px; text-align: center;">
+                    <a href="#booking" class="hero-btn" onclick="closeModalFunc()">立即預約此區</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <a href="#" class="logo-text">萌萌噠露營窩</a>
+        <div class="menu-toggle" id="mobile-menu"><i class="fas fa-bars"></i></div>
+        <nav id="nav-list">
+            <ul>
+                <li><a href="#about">關於我們</a></li>
+                <li><a href="#areas">區域介紹</a></li>
+                <li><a href="#booking">營位預訂</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>回歸本質，享受純粹野趣！</h1>
+            <p>跟著山林的呼吸，找回最自在的自己</p>
+            <a href="#booking" class="hero-btn">立即開啟預約</a>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="section-title"><h2>關於我們</h2></div>
+        <div class="about-container">
+            <div class="about-text">
+                <p><strong>「萌萌噠露營窩」</strong>位於新竹馬武督部落。我們相信露營不應只是換個地方睡覺，而是一次與自然深度連結的契機。</p>
+                <p>這裡有茂密的森林提供芬多精，清澈的小溪在夏日帶來沁涼。我們保留了山林最原始的樣子，讓每一位營友都能在最自然的環境中，重拾對生活的熱情與純粹的快樂。</p>
+                <p><i class="fas fa-mountain" style="color:var(--army-green); margin-right:10px;"></i> 鄰近馬武督探索森林<br>
+                   <i class="fas fa-water" style="color:var(--army-green); margin-right:10px;"></i> 專屬天然溪流戲水區<br>
+                   <i class="fas fa-campground" style="color:var(--army-green); margin-right:10px;"></i> 營造高質感的戶外生活</p>
+            </div>
+            <div class="about-img">
+                <img src="關於我們.jpg" alt="關於我們照片">
+            </div>
+        </div>
+    </section>
+
+    <section id="areas" style="background-color: #edeae4;">
+        <div class="section-title"><h2>區域介紹</h2></div>
+        <div class="area-grid">
+            <div class="area-card" onclick="openModal('宮殿區')">
+                <img src="宮殿區.jpg" alt="宮殿區">
+                <div class="area-info"><h3>宮殿區</h3><span class="area-tag">12 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('雨棚區')">
+                <img src="雨棚區.jpg" alt="雨棚區">
+                <div class="area-info"><h3>雨棚區</h3><span class="area-tag">8 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('田園區')">
+                <img src="田園區.jpg" alt="田園區">
+                <div class="area-info"><h3>田園區</h3><span class="area-tag">3 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('田心區')">
+                <img src="田心區.jpg" alt="田心區">
+                <div class="area-info"><h3>田心區</h3><span class="area-tag">2 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('檳榔區')">
+                <img src="檳榔區.jpg" alt="檳榔區">
+                <div class="area-info"><h3>檳榔區</h3><span class="area-tag">3 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('梢楠區')">
+                <img src="梢楠區.jpg" alt="梢楠區">
+                <div class="area-info"><h3>梢楠區</h3><span class="area-tag">3 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('草皮區')">
+                <img src="草皮區.jpg" alt="草皮區">
+                <div class="area-info"><h3>草皮區</h3><span class="area-tag">10-12 帳</span></div>
+            </div>
+            <div class="area-card" onclick="openModal('嘎當區')">
+                <img src="嘎當區.jpg" alt="嘎當區">
+                <div class="area-info"><h3>嘎當區</h3><span class="area-tag">5 帳</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="booking">
+        <div class="section-title"><h2>營位預訂</h2></div>
+        <div class="booking-wrapper">
+            <div class="booking-info">
+                <h3>STEP 1. 確認空位</h3>
+                <p>請先開啟 Google 日曆查看營位空缺情況，確定您的日期後再填寫資料。</p>
+                <div class="calendar-box">
+                    <i class="far fa-calendar-alt" style="font-size: 3rem; color:var(--army-green); margin-bottom: 20px;"></i>
+                    <p style="font-weight:700;">萌萌噠露營窩 即時日曆</p>
+                    <a href="https://calendar.google.com" target="_blank" style="margin-top:25px; display:inline-block; padding:12px 30px; background:var(--wood); color:var(--sand); text-decoration:none; font-weight:700; border-radius:2px;">點此開啟日曆</a>
+                </div>
+            </div>
+            <div class="booking-form">
+                <h3>STEP 2. 填寫預約</h3>
+                <form id="campingForm">
+                    <div class="form-group">
+                        <label>預約人姓名</label>
+                        <input type="text" name="name" placeholder="請填寫姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label>聯絡電話</label>
+                        <input type="tel" name="phone" placeholder="例如：0912-345678" required>
+                    </div>
+                    <div class="form-group">
+                        <label>入住日期</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>預訂區域</label>
+                        <select name="area" required>
+                            <option value="">-- 請選擇區域 --</option>
+                            <option value="宮殿區">宮殿區 (12帳)</option>
+                            <option value="雨棚區">雨棚區 (8帳)</option>
+                            <option value="田園區">田園區 (3帳)</option>
+                            <option value="田心區">田心區 (2帳)</option>
+                            <option value="檳榔區">檳榔區 (3帳)</option>
+                            <option value="梢楠區">梢楠區 (3帳)</option>
+                            <option value="草皮區">草皮區 (12帳)</option>
+                            <option value="嘎當區">嘎當區 (5帳)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>預定帳數</label>
+                        <input type="number" name="tents" min="1" max="20" placeholder="請輸入帳數" required>
+                    </div>
+                    <button type="submit" class="btn-submit">送出預約申請</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">monmon camping</div>
+        <p>新竹縣關西鎮錦山里8鄰82號</p>
+        <p style="margin-top: 30px; font-size: 0.85rem; opacity: 0.6; letter-spacing: 2px;">
+            &copy; 2024 monmon camping. All Rights Reserved.
+        </p>
+    </footer>
+
+    <script>
+        const areaDetails = {
+            '宮殿區': {
+                slogan: '「彷彿住進宮殿一般的雨棚區！」',
+                content: '2025年全新開幕打造的宮殿區，完全打破大家對「雨棚區」單調的印象⚡️ 從外觀看起來就像一座「露營殿堂」👑 白色鋼樑柱設計不只美觀，還超有氣勢！整體更挑高、更寬敞🏠 夜晚氛圍燈亮起，讓露營也能充滿儀式感✨',
+                features: [
+                    '雨棚共 12 帳，歡迎包區一起嗨！',
+                    '每帳配有「洗手槽」（旁邊有小燈）與「獨立插座」',
+                    '「遮雨棚」不怕濕帳，「碎石地」排水佳、乾淨好整理',
+                    '前面就有超大草地，小朋友盡情奔跑放電超開心',
+                    '全新冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '雨棚區': {
+                slogan: '「還在擔心下雨天☔️不能露營嗎？！」',
+                content: '選擇雨棚最省心省力～讓您在搭帳篷時不用怕衣服淋濕，鞋子踩髒！雨棚區設計寬敞，沒有壓迫感，早上不怕被太陽熱醒🔥',
+                features: [
+                    '雨棚總共 8 帳，歡迎包區！',
+                    '每帳配有「洗水槽」跟「獨立插座」',
+                    '下雨不怕濕帳；「碎石地面」排水佳、乾淨好整理！',
+                    '初露者及怕下雨露客的首選！',
+                    '冰箱、廁所、淋浴間（附沐浴乳洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '田園區': {
+                slogan: '「被滿滿綠意包圍的露營天地🌿」',
+                content: '田園區就像是藏在森林裡的小秘境，抬頭是藍天，轉身是樹林，讓蟲鳴鳥叫喚醒美好的早晨✨',
+                features: [
+                    '田園區共 3 帳',
+                    '一個「洗手槽」與兩個「獨立插座」',
+                    '草地柔軟平整，踩上去像天然地毯一樣舒服',
+                    '早晨陽光☀️灑進樹梢，午後樹蔭涼爽宜人',
+                    '有冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '田心區': {
+                slogan: '「被樹團團包圍，最浪漫的一區💞」',
+                content: '田心區取自“甜心”，氣氛如名溫柔療癒～被小樹環繞自成一區🌲，在這裡泡咖啡、聊心事，時間都變得慢一點☕️',
+                features: [
+                    '田心共 2 帳，環境清幽，氛圍感爆棚！',
+                    '草地平整柔軟，適合情侶或小家庭/朋友小型包區',
+                    '夜晚星空特別美，超適合拍照打卡📸',
+                    '有冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '檳榔區': {
+                slogan: '「隱藏在林間深處的秘境營位 🌿」',
+                content: '被高聳的檳榔樹圍繞，這裡是整個營區最靜謐的一隅。彷彿遠離塵囂、與世隔絕的世外桃源🌙',
+                features: [
+                    '檳榔區共 3 帳，環境清幽⛰️',
+                    '兩個「洗手槽」與「獨立插座」',
+                    '小梯田型，分上下兩層，帳篷跟活動空間完美區隔✨',
+                    '有冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '梢楠區': {
+                slogan: '「風吹過梢楠林，如時間在呢喃。」🌲',
+                content: '高聳的梢楠樹直指天空，陽光在枝葉間灑落出斑駁的金光，在山林間吸取芬多精，徹底地讓身心放鬆🍃',
+                features: [
+                    '梢楠區共 3 帳，環境清幽⛰️',
+                    '森林系營位，鄰近小溪，離衛浴/冰箱超級近！',
+                    '陽光灑落出斑駁金光，徹底放鬆🍃',
+                    '有冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '草皮區': {
+                slogan: '「一大片草皮，想怎麼跑都行！」🌿',
+                content: '這裡有超大草皮，讓孩子們跑跑跳跳、打球、放風箏都超適合～☀️ 十帳大空間，最適合團露、家庭一起來！每一刻都充滿笑聲與活力！💚',
+                features: [
+                    '草皮區共 10 帳（最多12帳）',
+                    '每帳獨立「洗手槽」與「獨立插座」',
+                    '超大草皮，適合活動跑跳，歡迎團露🫵🏼',
+                    '冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            },
+            '嘎當區': {
+                slogan: '「開闊森林系的全新碎石空間」',
+                content: '就在熟悉的梢南區旁邊，我們整理出了一塊全新的碎石營位。無論是各類型帳篷、車宿、車尾帳，在嘎當區都完全沒問題！如果你喜歡梢南區的感覺，那這一區你也一定會喜歡～',
+                features: [
+                    '全區最多可容納 5 帳，空間不擁擠',
+                    '碎石鋪設、地面平整穩定，不易積水',
+                    '早晨陽光 ☀️ 透過樹梢灑落，午後樹蔭多涼爽',
+                    '設有 1 個洗手槽＋2 個獨立插座',
+                    '冰箱、廁所、淋浴間（附沐浴乳、洗髮精）☑️',
+                    '上層、中層、下層都各附一台飲水機喔！'
+                ]
+            }
+        };
+
+        const modal = document.getElementById('areaModal');
+        const modalImgBox = document.getElementById('modalImgBox');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSlogan = document.getElementById('modalSlogan');
+        const modalContent = document.getElementById('modalContent');
+        const modalFeatures = document.getElementById('modalFeatures');
+
+        function openModal(areaName) {
+            const data = areaDetails[areaName];
+            if(!data) return;
+            modalImgBox.innerHTML = `<img src="${areaName}.jpg" alt="${areaName}">`;
+            modalTitle.innerText = areaName;
+            modalSlogan.innerText = data.slogan;
+            modalContent.innerText = data.content;
+            modalFeatures.innerHTML = '';
+            data.features.forEach(feat => {
+                const li = document.createElement('li');
+                li.innerText = feat;
+                modalFeatures.appendChild(li);
+            });
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModalFunc() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('closeModal').onclick = closeModalFunc;
+        window.onclick = (e) => { if (e.target == modal) closeModalFunc(); };
+
+        const mt = document.getElementById('mobile-menu');
+        const nl = document.getElementById('nav-list');
+        mt.addEventListener('click', () => nl.classList.toggle('active'));
+        document.querySelectorAll('nav ul li a').forEach(l => l.addEventListener('click', () => nl.classList.remove('active')));
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                if(this.classList.contains('hero-btn') && modal.style.display === 'flex') return;
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) window.scrollTo({ top: target.offsetTop - 70, behavior: 'smooth' });
+            });
+        });
+
+        document.getElementById('campingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const d = new FormData(e.target);
+            alert(`【預約申請已送出】\n\n感謝 ${d.get('name')} 的預約！\n日期：${d.get('date')}\n區域：${d.get('area')}\n帳數：${d.get('tents')} 帳\n\n我們將盡快電話與您聯繫。`);
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
